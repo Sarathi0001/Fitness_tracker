@@ -1,0 +1,19 @@
+{
+  "version": 2,
+  "builds": [
+    {
+      "src": "fitness_tracker/wsgi.py",
+      "use": "@vercel/python"
+    }
+  ],
+  "routes": [
+    {
+      "src": "/(.*)",
+      "dest": "fitness_tracker/wsgi.py"
+    }
+  ],
+  "env": {
+    "VERCEL": "1",
+    "SQLITE_DB_PATH": "/tmp/db.sqlite3"
+  }
+}

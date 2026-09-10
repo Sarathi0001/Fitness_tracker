@@ -1,0 +1,22 @@
+Hello {{ user.get_full_name|default:user.username }},
+
+Here is your fitness report for {{ report.month_name }}.
+
+Summary
+-------
+Records logged: {{ report.record_count }}
+Total steps: {{ report.total_steps }}
+Average steps per day: {{ report.avg_steps }}
+Total water intake: {{ report.total_water }} L
+Total exercise time: {{ report.total_duration }} minutes
+
+Exercise breakdown:
+{% for item in report.exercise_breakdown %}
+- {{ item.label }}: {{ item.percent }}% ({{ item.duration }} min)
+{% empty %}
+- No exercise data
+{% endfor %}
+
+Keep tracking your fitness activities!
+
+Fitness Tracker

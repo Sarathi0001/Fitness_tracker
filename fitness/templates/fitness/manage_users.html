@@ -1,0 +1,64 @@
+{% extends 'fitness/base.html' %}
+
+{% block title %}Manage Users - Fitness Tracker{% endblock %}
+
+{% block content %}
+    {% if messages %}
+        <ul class="messages">
+            {% for message in messages %}
+                <li{% if message.tags %} class="{{ message.tags }}"{% endif %}>{{ message }}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+
+    <div class="card">
+        <div class="card-header-row">
+            <h2>Manage Users</h2>
+            <a href="{% url 'add_user' %}" class="btn-save btn-sm">+ Add User</a>
+        </div>
+
+        {% if users %}
+            <p class="record-count">{{ users|length }} user{{ users|length|pluralize }} registered</p>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Username</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Age</th>
+                            <th>Weight (kg)</th>
+                            <th>Height (cm)</th>
+                            <th>Role</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for member in users %}
+                            <tr>
+                                <td>{{ member.username }}</td>
+                                <td>{{ member.get_full_name|default:"—" }}</td>
+                                <td>{{ member.email|default:"—" }}</td>
+                                <td>{% if member.profile %}{{ member.profile.age }}{% else %}—{% endif %}</td>
+                                <td>{% if member.profile %}{{ member.profile.weight }}{% else %}—{% endif %}</td>
+                                <td>{% if member.profile %}{{ member.profile.height }}{% else %}—{% endif %}</td>
+                                <td>
+                                    {% if member.is_staff %}
+                                        <span class="badge badge-admin">Admin</span>
+                                    {% else %}
+                                        <span class="badge badge-user">User</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <a href="{% url 'user_detail' member.pk %}" class="btn-link">View / Edit</a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="empty-state">No users found. <a href="{% url 'add_user' %}">Add the first user</a>.</p>
+        {% endif %}
+    </div>
+{% endblock %}

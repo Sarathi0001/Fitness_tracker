@@ -1,0 +1,24 @@
+{% extends 'fitness/base.html' %}
+
+{% block title %}Delete Activity - Fitness Tracker{% endblock %}
+
+{% block content %}
+    <div class="card" style="max-width: 500px; margin: 0 auto;">
+        <h2>Delete Activity Record</h2>
+        <p class="subtitle">Are you sure you want to delete this record?</p>
+
+        <div class="detail-box">
+            <p><strong>Name:</strong> {{ activity.name }}</p>
+            <p><strong>Date:</strong> {{ activity.date }}</p>
+            <p><strong>Exercise:</strong> {{ activity.get_exercise_type_display }}</p>
+        </div>
+
+        <form method="post">
+            {% csrf_token %}
+            <div class="btn-group">
+                <button type="submit" class="btn-danger">Delete</button>
+                <a href="{% url 'home' %}" class="btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+{% endblock %}

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <style>
+        body { font-family: Arial, sans-serif; color: #333; line-height: 1.6; }
+        .header { background: linear-gradient(135deg, #667eea, #764ba2); color: white; padding: 20px; border-radius: 8px; }
+        .stats { margin: 20px 0; }
+        .stat { background: #f8f9ff; padding: 12px; margin-bottom: 8px; border-radius: 6px; }
+        .label { color: #667eea; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h2>Monthly Fitness Report</h2>
+        <p>{{ report.month_name }}</p>
+    </div>
+
+    <p>Hello {{ user.get_full_name|default:user.username }},</p>
+    <p>Here is your fitness summary for the month:</p>
+
+    <div class="stats">
+        <div class="stat"><span class="label">Records logged:</span> {{ report.record_count }}</div>
+        <div class="stat"><span class="label">Total steps:</span> {{ report.total_steps }}</div>
+        <div class="stat"><span class="label">Average steps/day:</span> {{ report.avg_steps }}</div>
+        <div class="stat"><span class="label">Total water:</span> {{ report.total_water }} L</div>
+        <div class="stat"><span class="label">Exercise time:</span> {{ report.total_duration }} minutes</div>
+    </div>
+
+    <h3>Exercise Breakdown</h3>
+    <ul>
+        {% for item in report.exercise_breakdown %}
+            <li>{{ item.label }} — {{ item.percent }}% ({{ item.duration }} min)</li>
+        {% empty %}
+            <li>No exercise data for this month.</li>
+        {% endfor %}
+    </ul>
+
+    <p>Log in to view charts and full reports.</p>
+    <p>— Fitness Tracker</p>
+</body>
+</html>

@@ -1,0 +1,168 @@
+{% extends 'fitness/base.html' %}
+
+{% block title %}Reports - Fitness Tracker{% endblock %}
+
+{% block content %}
+    <div class="card">
+        <h2>Monthly Fitness Report</h2>
+        <p class="subtitle">{{ report.month_name }}{% if report_user != user %} — {{ report_user.get_full_name|default:report_user.username }}{% endif %}</p>
+
+        <form method="get" class="filter-row">
+            {% if users %}
+                <div class="form-group">
+                    <label for="user_id">User</label>
+                    <select name="user_id" id="user_id" class="form-control">
+                        {% for member in users %}
+                            <option value="{{ member.pk }}"{% if member.pk == report_user.pk %} selected{% endif %}>
+                                {{ member.get_full_name|default:member.username }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+            {% endif %}
+            <div class="form-group">
+                <label for="month">Month</label>
+                <select name="month" id="month" class="form-control">
+                    <option value="1"{% if selected_month == 1 %} selected{% endif %}>January</option>
+                    <option value="2"{% if selected_month == 2 %} selected{% endif %}>February</option>
+                    <option value="3"{% if selected_month == 3 %} selected{% endif %}>March</option>
+                    <option value="4"{% if selected_month == 4 %} selected{% endif %}>April</option>
+                    <option value="5"{% if selected_month == 5 %} selected{% endif %}>May</option>
+                    <option value="6"{% if selected_month == 6 %} selected{% endif %}>June</option>
+                    <option value="7"{% if selected_month == 7 %} selected{% endif %}>July</option>
+                    <option value="8"{% if selected_month == 8 %} selected{% endif %}>August</option>
+                    <option value="9"{% if selected_month == 9 %} selected{% endif %}>September</option>
+                    <option value="10"{% if selected_month == 10 %} selected{% endif %}>October</option>
+                    <option value="11"{% if selected_month == 11 %} selected{% endif %}>November</option>
+                    <option value="12"{% if selected_month == 12 %} selected{% endif %}>December</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="year">Year</label>
+                <input type="number" name="year" id="year" class="form-control" value="{{ selected_year }}" min="2020" max="2100">
+            </div>
+            <button type="submit" class="btn-save btn-sm">View Report</button>
+        </form>
+
+        {% if report.record_count %}
+            <div class="stats-grid">
+                <div class="stat-box">
+                    <div class="value">{{ report.record_count }}</div>
+                    <div class="label">Records</div>
+                </div>
+                <div class="stat-box">
+                    <div class="value">{{ report.total_steps }}</div>
+                    <div class="label">Total Steps</div>
+                </div>
+                <div class="stat-box">
+                    <div class="value">{{ report.avg_steps }}</div>
+                    <div class="label">Avg Steps/Day</div>
+                </div>
+                <div class="stat-box">
+                    <div class="value">{{ report.total_water }}L</div>
+                    <div class="label">Total Water</div>
+                </div>
+                <div class="stat-box">
+                    <div class="value">{{ report.total_duration }}</div>
+                    <div class="label">Exercise Minutes</div>
+                </div>
+            </div>
+
+            <div class="chart-grid">
+                <div class="chart-card">
+                    <h3>Daily Steps</h3>
+                    <canvas id="stepsChart" height="220"></canvas>
+                </div>
+                <div class="chart-card">
+                    <h3>Exercise Type (% of Time)</h3>
+                    <canvas id="exercisePieChart" height="220"></canvas>
+                </div>
+                <div class="chart-card">
+                    <h3>Water Intake (Daily)</h3>
+                    <canvas id="waterChart" height="220"></canvas>
+                </div>
+                <div class="chart-card">
+                    <h3>Exercise Duration Breakdown</h3>
+                    <canvas id="durationBarChart" height="220"></canvas>
+                </div>
+            </div>
+
+            {{ report.daily_labels|json_script:"daily-labels" }}
+            {{ report.daily_steps|json_script:"daily-steps" }}
+            {{ report.daily_water|json_script:"daily-water" }}
+            {{ report.exercise_labels|json_script:"exercise-labels" }}
+            {{ report.exercise_percentages|json_script:"exercise-percentages" }}
+            {{ report.exercise_durations|json_script:"exercise-durations" }}
+        {% else %}
+            <p class="empty-state">No activity records for this month. Add fitness data from the home page.</p>
+        {% endif %}
+    </div>
+
+    {% if report.record_count %}
+        <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+        <script>
+            const dailyLabels = JSON.parse(document.getElementById('daily-labels').textContent);
+            const dailySteps = JSON.parse(document.getElementById('daily-steps').textContent);
+            const dailyWater = JSON.parse(document.getElementById('daily-water').textContent);
+            const exerciseLabels = JSON.parse(document.getElementById('exercise-labels').textContent);
+            const exercisePercentages = JSON.parse(document.getElementById('exercise-percentages').textContent);
+            const exerciseDurations = JSON.parse(document.getElementById('exercise-durations').textContent);
+
+            const colors = ['#667eea', '#764ba2', '#f093fb', '#4facfe', '#43e97b', '#fa709a', '#fee140'];
+
+            new Chart(document.getElementById('stepsChart'), {
+                type: 'line',
+                data: {
+                    labels: dailyLabels,
+                    datasets: [{
+                        label: 'Steps',
+                        data: dailySteps,
+                        borderColor: '#667eea',
+                        backgroundColor: 'rgba(102, 126, 234, 0.15)',
+                        fill: true,
+                        tension: 0.3,
+                    }]
+                },
+                options: { responsive: true, plugins: { legend: { display: false } } }
+            });
+
+            new Chart(document.getElementById('exercisePieChart'), {
+                type: 'doughnut',
+                data: {
+                    labels: exerciseLabels.map((label, i) => `${label} (${exercisePercentages[i]}%)`),
+                    datasets: [{
+                        data: exercisePercentages,
+                        backgroundColor: colors,
+                    }]
+                },
+                options: { responsive: true }
+            });
+
+            new Chart(document.getElementById('waterChart'), {
+                type: 'bar',
+                data: {
+                    labels: dailyLabels,
+                    datasets: [{
+                        label: 'Water (L)',
+                        data: dailyWater,
+                        backgroundColor: '#764ba2',
+                    }]
+                },
+                options: { responsive: true, plugins: { legend: { display: false } } }
+            });
+
+            new Chart(document.getElementById('durationBarChart'), {
+                type: 'bar',
+                data: {
+                    labels: exerciseLabels,
+                    datasets: [{
+                        label: 'Minutes',
+                        data: exerciseDurations,
+                        backgroundColor: '#667eea',
+                    }]
+                },
+                options: { responsive: true, plugins: { legend: { display: false } } }
+            });
+        </script>
+    {% endif %}
+{% endblock %}

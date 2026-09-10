@@ -1,0 +1,19 @@
+{% extends 'fitness/base.html' %}
+
+{% block title %}Delete User - Fitness Tracker{% endblock %}
+
+{% block content %}
+    <div class="card">
+        <h2>Delete User</h2>
+        <p class="subtitle">Are you sure you want to delete <strong>{{ user_obj.get_full_name|default:user_obj.username }}</strong>?</p>
+        <p class="subtitle">This will remove the user account and all related activity records.</p>
+
+        <form method="post">
+            {% csrf_token %}
+            <div class="btn-group">
+                <a href="{% url 'user_detail' user_obj.pk %}" class="btn-secondary">Cancel</a>
+                <button type="submit" class="btn-danger">Delete User</button>
+            </div>
+        </form>
+    </div>
+{% endblock %}

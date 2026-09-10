@@ -1,0 +1,77 @@
+{% extends 'fitness/base.html' %}
+
+{% block title %}Fitness Tracker - Home{% endblock %}
+
+{% block content %}
+    {% if messages %}
+        <ul class="messages">
+            {% for message in messages %}
+                <li>{{ message }}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+
+    <div class="card">
+        <h2>Enter Fitness Details</h2>
+        <form method="post" novalidate>
+            {% csrf_token %}
+            {% include 'fitness/includes/activity_form_fields.html' %}
+            <button type="submit" class="btn-save">Save</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <h2>Activity Records</h2>
+        {% if user.is_staff %}
+            <p class="subtitle">Showing all users' records.</p>
+        {% else %}
+            <p class="subtitle">Showing your records only.</p>
+        {% endif %}
+        {% if records %}
+            <p class="record-count">{{ records|length }} record{{ records|length|pluralize }} found</p>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Age</th>
+                            <th>Date</th>
+                            <th>Weight (kg)</th>
+                            <th>Height (cm)</th>
+                            <th>Steps</th>
+                            <th>Water (L)</th>
+                            <th>Exercise</th>
+                            <th>Duration (min)</th>
+                            {% if user.is_staff %}
+                                <th>Actions</th>
+                            {% endif %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for record in records %}
+                            <tr>
+                                <td>{{ record.name }}</td>
+                                <td>{{ record.age }}</td>
+                                <td>{{ record.date }}</td>
+                                <td>{{ record.weight }}</td>
+                                <td>{{ record.height }}</td>
+                                <td>{{ record.steps }}</td>
+                                <td>{{ record.water_intake }}</td>
+                                <td>{{ record.get_exercise_type_display }}</td>
+                                <td>{{ record.exercise_duration }}</td>
+                                {% if user.is_staff %}
+                                    <td class="actions">
+                                        <a href="{% url 'edit_activity' record.pk %}" class="btn-link">Edit</a>
+                                        <a href="{% url 'delete_activity' record.pk %}" class="btn-link btn-link-danger">Delete</a>
+                                    </td>
+                                {% endif %}
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="empty-state">No fitness records yet. Fill in the form above to get started!</p>
+        {% endif %}
+    </div>
+{% endblock %}
